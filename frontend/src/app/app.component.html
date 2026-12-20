@@ -1,72 +1,331 @@
-<div class="workspace">
-  <aside class="sidebar" [class.open]="mobileMenu">
-    <div class="brand"><div class="brand-symbol">F<span>.</span></div><div class="brand-info"><b>freeworks</b><small>Freelancer workspace</small></div></div>
-    <div class="workspace-pill"><div class="workspace-avatar">FW</div><div><strong>Mi espacio de trabajo</strong><small>Plan MVP · USS</small></div><span class="workspace-chevron">⌄</span></div>
-    <div class="nav-label">PRINCIPAL</div>
-    <nav class="navigation" aria-label="Menú principal">
-      <button type="button" class="nav-item active" (click)="showAll()"><span class="nav-icon">▦</span> Panel general <span class="nav-arrow">›</span></button>
-      <button type="button" class="nav-item" (click)="showAll()"><span class="nav-icon">▤</span> Mis proyectos <span class="nav-num">{{summary.total}}</span></button>
-      <button type="button" class="nav-item" (click)="showDelayed()"><span class="nav-icon">◷</span> Vencimientos <span class="nav-num warn" *ngIf="summary.atrasados">{{summary.atrasados}}</span></button>
+<header>
+  <div class="wrap bar">
+    <button class="brand" (click)="navigate('Resumen')">
+      <img src="favicon.svg" alt="" />FreeWorks
+    </button>
+    <nav aria-label="Navegación principal">
+      @for (v of views; track v) {
+        <button [class.active]="view === v" (click)="navigate(v)">
+          @switch (v) {
+            @case ('Resumen') {
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M3 3H10V10H3ZM14 3H21V10H14ZM3 14H10V21H3ZM14 14H21V21H14Z" />
+              </svg>
+            }
+            @case ('Proyectos') {
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M2 6Q2 4 4 4H9L12 7H20Q22 7 22 9V18Q22 20 20 20H4Q2 20 2 18ZM2 10H22" />
+              </svg>
+            }
+            @default {
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M9 5H5V22H19V5H15M9 3H15V7H9ZM8 14L11 17L16 11" />
+              </svg>
+            }
+          }
+          {{ v }}
+        </button>
+      }
     </nav>
-    <div class="sidebar-bottom"><div class="sidebar-help"><span>✦</span><b>Tu trabajo, en orden.</b><p>Proyectos, entregas y clientes conectados en un solo lugar.</p></div><div class="sidebar-footer"><span class="avatar-me">FW</span><div><b>Equipo FreeWorks</b><small>Versión académica · USS</small></div><span class="online-dot"></span></div></div>
-  </aside>
-
-  <div class="main-shell">
-    <header class="topbar"><button class="menu-toggle" type="button" (click)="mobileMenu=!mobileMenu">☰</button><div class="breadcrumbs"><span>Workspace</span><span class="crumb-sep">/</span><strong>Panel general</strong></div>
-      <div class="top-actions"><span class="live"><i></i> SISTEMA EN LÍNEA</span><button type="button" class="notification-button" title="Notificaciones" (click)="showNotifications=!showNotifications">♧<span *ngIf="summary.alertas.length" class="notification-dot"></span></button><span class="avatar-top">FW</span></div></header>
-    <main class="content">
-      <div class="page-intro"><div><div class="eyebrow">GESTIÓN INTELIGENTE · FREELANCERS</div><h1>Panel de proyectos <span class="heading-spark">✦</span></h1><p>Una vista clara de todo lo que estás construyendo.</p></div><button type="button" class="btn btn-primary add-project" (click)="openProject()"><span>＋</span> Nuevo proyecto</button></div>
-
-      <div *ngIf="error" class="error-banner" role="alert"><span>⚠</span><div><b>No se pudieron cargar los datos.</b><p>{{error}}</p></div><button class="btn btn-soft btn-sm" (click)="refresh()">Reintentar</button></div>
-      <div *ngIf="loading" class="loading-panel"><div class="loading-spinner"></div><b>Sincronizando FreeWorks...</b><p>Consultando API Django</p></div>
-
-      <ng-container *ngIf="!loading && !error">
-        <div class="kpi-grid">
-          <div class="kpi-card"><div class="kpi-top"><span>Total de proyectos</span><span class="kpi-icon violet">▤</span></div><strong>{{summary.total}}</strong><small><span class="tiny-dot purple"></span> Tu cartera de trabajo</small></div>
-          <div class="kpi-card"><div class="kpi-top"><span>En progreso</span><span class="kpi-icon blue">◷</span></div><strong>{{summary.en_progreso}}</strong><small><span class="tiny-dot blue"></span> Trabajos en ejecución</small></div>
-          <div class="kpi-card"><div class="kpi-top"><span>Finalizados</span><span class="kpi-icon green">✓</span></div><strong>{{summary.finalizados}}</strong><small><span class="tiny-dot green"></span> Entregas completadas</small></div>
-          <div class="kpi-card"><div class="kpi-top"><span>Con alerta</span><span class="kpi-icon orange">!</span></div><strong>{{summary.alertas.length}}</strong><small><span class="tiny-dot orange"></span> Requieren tu atención</small></div>
-        </div>
-
-        <div class="overview-grid"><section class="overview-card status-overview"><div class="block-header"><div><div class="eyebrow">VISIÓN GENERAL</div><h2>Estado de los proyectos</h2></div><span class="soft-tag">Actualizado</span></div>
-          <div class="bar-chart"><div class="bar-row"><div><span>En progreso</span><b>{{summary.en_progreso}}</b></div><div class="bar-track"><span class="bar-fill bar-purple" [style.width.%]="pctInProgress"></span></div></div>
-          <div class="bar-row"><div><span>Finalizados</span><b>{{summary.finalizados}}</b></div><div class="bar-track"><span class="bar-fill bar-green" [style.width.%]="pctFinished"></span></div></div>
-          <div class="bar-row"><div><span>Pendientes</span><b>{{summary.pendientes}}</b></div><div class="bar-track"><span class="bar-fill bar-blue" [style.width.%]="pctPending"></span></div></div>
-          <div class="bar-row"><div><span>Atrasados</span><b>{{summary.atrasados}}</b></div><div class="bar-track"><span class="bar-fill bar-orange" [style.width.%]="pctLate"></span></div></div></div>
-        </section>
-        <section class="overview-card progress-overview-card"><div><div class="eyebrow">RENDIMIENTO GLOBAL</div><h2>Avance promedio</h2><p>Progreso combinado de tu cartera.</p></div><div class="progress-ring" [style.background]="'conic-gradient(#5555e7 '+summary.avance_promedio+'%,#e9eaf3 '+summary.avance_promedio+'% 100%)'"><div><strong>{{summary.avance_promedio}}%</strong><small>completado</small></div></div><div class="progress-caption"><span class="dot" ></span> Basado en entregables y ajustes manuales</div></section></div>
-
-        <div *ngIf="summary.alertas.length" class="alerts-banner"><span class="alerts-symbol">⚠</span><div><b>Tienes {{summary.alertas.length}} proyecto(s) que necesitan atención</b><p>Revisa los proyectos fuera de plazo o con entregas pendientes vencidas.</p></div><button type="button" class="btn btn-warning btn-sm" (click)="showDelayed()">Ver alertas <span>→</span></button></div>
-
-        <section class="projects-section"><div class="section-top"><div><div class="eyebrow">TU CARTERA DE TRABAJO</div><h2>Explorador de proyectos <span class="result-count">{{filtered.length}}</span></h2></div><button class="btn btn-outline btn-sm" type="button" (click)="refresh()">↻ Actualizar datos</button></div>
-          <div class="filters"><label class="search-box"><span>⌕</span><input type="search" [(ngModel)]="search" placeholder="Buscar proyecto o entregable..." aria-label="Buscar proyectos y entregables"></label>
-            <select class="filter-select" [(ngModel)]="filterClient" aria-label="Filtrar por cliente"><option value="">Todos los clientes</option><option *ngFor="let c of clients" [value]="c.id">{{c.nombre}}</option></select>
-            <select class="filter-select" [(ngModel)]="filterStatus" aria-label="Filtrar por estado"><option value="">Todos los estados</option><option value="PENDIENTE">Pendiente</option><option value="EN_PROGRESO">En progreso</option><option value="FINALIZADO">Finalizado</option><option value="ATRASADO">Atrasado</option></select>
-            <select class="filter-select" [(ngModel)]="filterPriority" aria-label="Filtrar por prioridad"><option value="">Toda prioridad</option><option value="ALTA">Alta</option><option value="MEDIA">Media</option><option value="BAJA">Baja</option></select>
-            <label class="filter-date"><small>Fecha límite hasta</small><input type="date" [(ngModel)]="filterDate" aria-label="Filtrar por fecha límite"></label>
-            <button type="button" class="clear-filter" *ngIf="filtersActive" (click)="resetFilters()">Limpiar</button>
-          </div>
-          <div class="projects-layout"><div class="list-pane"><div class="pane-head"><h3>Proyectos</h3><span>{{filtered.length}} resultados</span></div>
-            <div class="project-cards" *ngIf="filtered.length;else emptyResult"><app-project-card *ngFor="let p of filtered" [project]="p" [selected]="selectedId===p.id" (select)="selectedId=$event"></app-project-card></div>
-            <ng-template #emptyResult><div class="empty-list"><div>⌕</div><b>No encontramos proyectos</b><p>Prueba con otros filtros o crea un proyecto nuevo.</p><button class="btn btn-outline btn-sm" (click)="resetFilters()">Ver todos</button></div></ng-template>
-          </div>
-          <div class="detail-pane"><div class="pane-head"><h3>Detalle del proyecto</h3><span>VISTA 360°</span></div>
-            <app-project-detail *ngIf="selected as s;else emptyDetail" [project]="s" (statusUpdate)="setStatus($event)" (saveProgress)="saveAdvance($event)" (resetProgress)="resetAdvance()" (toggleDelivery)="toggleDelivery($event)" (newDelivery)="openDelivery()" (newComment)="openComment()" (editProject)="openProject(s)"></app-project-detail>
-            <ng-template #emptyDetail><div class="empty-list"><b>Selecciona un proyecto</b><p>Verás todos sus entregables, avances y comentarios.</p></div></ng-template>
-            <div *ngIf="selected" class="delete-foot"><button class="btn btn-text btn-sm" (click)="deleteSelected()">Eliminar proyecto</button></div>
-          </div></div>
-        </section>
-        <footer class="app-footer"><span>FreeWorks MVP · Solemne II · USS</span><span>Angular + Django REST + Docker <span class="footer-heart">✦</span></span></footer>
-      </ng-container>
-    </main>
+    <div class="account">
+      <button
+        class="bell"
+        [attr.aria-label]="'Notificaciones: ' + summary.alertas.length"
+        (click)="alerts.showModal()"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 17H20L18 14V10A6 6 0 0 0 6 10V14ZM10 20Q12 23 14 20M12 2V4" /></svg
+        ><i *ngIf="summary.alertas.length"></i></button
+      ><span class="avatar">FW</span>
+    </div>
   </div>
-</div>
-
-<div class="notifs-popover" *ngIf="showNotifications"><div class="notifs-title"><b>Notificaciones</b><button class="icon-button" (click)="showNotifications=false">✕</button></div><p class="notifs-subtitle">{{summary.alertas.length}} avisos de vencimiento</p><div class="notifs-items"><button *ngFor="let a of summary.alertas" type="button" class="notifs-item" (click)="alertSelect(a.proyecto_id)"><span>!</span><div><b>{{a.proyecto}}</b><small>{{a.mensaje}} · {{a.cliente}}</small></div></button><p *ngIf="!summary.alertas.length" class="empty-mini">No hay alertas por ahora. ¡Buen trabajo!</p></div></div>
-<div class="toast" *ngIf="toast" role="status"><span>✓</span> {{toast}} <button (click)="toast=''">×</button></div>
-<div class="modal-backdrop" *ngIf="modalType" (click)="closeModal()"><div class="modal" (click)="$event.stopPropagation()" role="dialog" aria-modal="true"><div class="modal-heading"><div><div class="eyebrow">FREEWORKS · WORKSPACE</div><h2>{{modalType==='project'?(editing?'Editar proyecto':'Nuevo proyecto'):modalType==='delivery'?'Nuevo entregable':'Comentario del cliente'}}</h2></div><button class="icon-button" type="button" (click)="closeModal()">✕</button></div>
-    <app-project-form *ngIf="modalType==='project'" [clients]="clients" [editing]="editing" (save)="saveProject($event)" (cancel)="closeModal()"></app-project-form>
-    <app-delivery-form *ngIf="modalType==='delivery' && selected" [projectId]="selected.id" (save)="saveDelivery($event)" (cancel)="closeModal()"></app-delivery-form>
-    <app-comment-form *ngIf="modalType==='comment' && selected" [projectId]="selected.id" [autor]="selected.nombre_cliente" (save)="saveComment($event)" (cancel)="closeModal()"></app-comment-form>
-    <p class="saving-msg" *ngIf="saving">Guardando cambios en la base de datos...</p>
-  </div></div>
+</header>
+<main class="wrap">
+  <div class="intro">
+    <div>
+      <h1>{{ view === 'Resumen' ? 'Panel general' : view }}</h1>
+      <p>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5H21V21H3ZM3 10H21M8 3V7M16 3V7" /></svg>
+        {{ today | date: "EEEE d 'de' MMMM 'de' y" }}
+      </p>
+    </div>
+    <button class="btn btn-primary" [disabled]="!clients.length" (click)="openProject()">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4V20M4 12H20" /></svg>Nuevo proyecto
+    </button>
+  </div>
+  @if (error) {
+    <div class="panel empty" role="alert">
+      {{ error }} <button class="btn" (click)="refresh()">Reintentar</button>
+    </div>
+  } @else if (loading && !projects.length) {
+    <div class="empty" role="status">Cargando proyectos…</div>
+  } @else {
+    @if (view === 'Resumen') {
+      <section class="overview" aria-label="Resumen de todos los proyectos">
+        <article class="hero panel">
+          <h2>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12H6L10 3L14 21L18 12H22" /></svg
+            >Avance promedio
+          </h2>
+          <div class="big">{{ summary.avance_promedio }}<span>%</span></div>
+          <div class="track"><i [style.width.%]="summary.avance_promedio"></i></div>
+          <p>
+            <b>{{ completed }} de {{ deliveries.length }}</b> entregables completados
+          </p>
+        </article>
+        <article class="panel">
+          <h2>Estado de proyectos</h2>
+          <div class="distribution">
+            <div class="ring" [style.background-image]="chart">
+              <div>
+                <strong>{{ summary.total }}</strong
+                >Proyectos
+              </div>
+            </div>
+            <div class="legend">
+              @for (state of states; track state; let i = $index) {
+                <button (click)="byState(state)">
+                  <i [style.background]="colors[i]"></i>{{ labels[state] }}<b>{{ counts[i] }}</b>
+                </button>
+              }
+            </div>
+          </div>
+        </article>
+        <article class="panel agenda">
+          <h2>
+            Próximas entregas<button
+              aria-label="Ver todos los entregables"
+              (click)="navigate('Entregables')"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12H19M13 6L19 12L13 18" /></svg>
+            </button>
+          </h2>
+          @for (d of upcoming; track d.item.id) {
+            <button class="event" (click)="showDetail(d.project.id)">
+              <span class="day"
+                >{{ d.item.fecha_entrega | date: 'dd'
+                }}<small>{{ d.item.fecha_entrega | date: 'MMM' }}</small></span
+              >
+              <span class="clip"
+                ><strong>{{ d.project.titulo }}</strong
+                ><small>{{ d.item.titulo }}</small></span
+              >
+              <span class="arrow">›</span>
+            </button>
+          } @empty {
+            <p>Sin entregas próximas.</p>
+          }
+        </article>
+      </section>
+    }
+    <section class="panel portfolio">
+      <div class="tools">
+        <h2>
+          {{ view === 'Entregables' ? 'Entregables' : 'Mis proyectos' }}
+          <span class="count">{{
+            view === 'Entregables' ? listedDeliveries.length : filtered.length
+          }}</span>
+        </h2>
+        <label class="search"
+          ><svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M17 10.5A6.5 6.5 0 1 1 4 10.5A6.5 6.5 0 1 1 17 10.5M15 15L21 21" /></svg
+          ><input
+            type="search"
+            aria-label="Buscar proyecto o entregable"
+            placeholder="Buscar proyecto o entregable"
+            [(ngModel)]="search"
+        /></label>
+        <button
+          class="btn"
+          [class.on]="filters || filtersActive"
+          (click)="filters = !filters"
+          [attr.aria-expanded]="filters"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 7H7M11 7H21M3 17H13M17 17H21M7 5H11V9H7ZM13 15H17V19H13Z" /></svg
+          >Filtros
+        </button>
+        <button
+          class="btn refresh"
+          title="Actualizar datos"
+          aria-label="Actualizar datos"
+          [disabled]="loading"
+          (click)="refresh()"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M20 10A8 8 0 1 0 19 16M20 4V10H14" />
+          </svg>
+        </button>
+      </div>
+      @if (filters) {
+        <div class="filters">
+          <label
+            >Cliente<select [(ngModel)]="filterClient">
+              <option value="">Todos</option>
+              <option *ngFor="let c of clients" [value]="c.id">{{ c.nombre }}</option>
+            </select></label
+          >
+          <label
+            >Estado del proyecto<select [(ngModel)]="filterStatus">
+              <option value="">Todos</option>
+              <option *ngFor="let s of states" [value]="s">{{ labels[s] }}</option>
+            </select></label
+          >
+          <label
+            >Prioridad<select [(ngModel)]="filterPriority">
+              <option value="">Todas</option>
+              <option value="ALTA">Alta</option>
+              <option value="MEDIA">Media</option>
+              <option value="BAJA">Baja</option>
+            </select></label
+          >
+          <label>Proyecto vence hasta<input type="date" [(ngModel)]="filterDate" /></label>
+          <label *ngIf="view !== 'Entregables'"
+            >Ordenar por<select [(ngModel)]="sort">
+              <option value="default">Estado</option>
+              <option value="date">Fecha límite</option>
+              <option value="progress">Mayor avance</option>
+              <option value="title">Nombre</option>
+            </select></label
+          >
+          <label class="check"
+            ><input type="checkbox" [(ngModel)]="onlyAlerts" />{{
+              view === 'Entregables' ? 'Solo vencidos' : 'Con alerta'
+            }}</label
+          >
+          <button class="btn-text" (click)="resetFilters()">Limpiar</button>
+        </div>
+      }
+      @if (view !== 'Entregables') {
+        <div class="grid headings">
+          <span>Proyecto / Cliente</span><span>Estado</span><span>Prioridad</span><span>Avance</span
+          ><span>Fecha límite</span>
+        </div>
+        @for (p of filtered; track p.id) {
+          <app-project-card [project]="p" (select)="showDetail($event)"></app-project-card>
+        } @empty {
+          <div class="empty">
+            Sin proyectos que mostrar.
+            <button class="btn-text" (click)="resetFilters()">Ver todos</button>
+          </div>
+        }
+      } @else {
+        @for (d of listedDeliveries; track d.item.id) {
+          <button class="row delivery-row" (click)="showDetail(d.project.id)">
+            <span class="clip"
+              ><strong>{{ d.item.titulo }}</strong
+              ><small>{{ d.project.titulo }} · {{ d.project.nombre_cliente }}</small></span
+            >
+            <span
+              class="pill"
+              [ngClass]="d.item.entregado ? 'FINALIZADO' : d.item.atrasado ? 'ATRASADO' : 'PENDIENTE'"
+              >{{ d.item.entregado ? 'Entregado' : d.item.atrasado ? 'Vencido' : 'Pendiente' }}</span
+            >
+            <span>{{ d.item.fecha_entrega | date: 'dd MMM yyyy' }}</span
+            ><span class="arrow">›</span>
+          </button>
+        } @empty {
+          <div class="empty">
+            Sin entregables. <button class="btn-text" (click)="resetFilters()">Ver todos</button>
+          </div>
+        }
+      }
+    </section>
+  }
+</main>
+<dialog #alerts aria-label="Notificaciones">
+  <div class="modal-heading">
+    <h2>Notificaciones · {{ summary.alertas.length }}</h2>
+    <button aria-label="Cerrar" (click)="alerts.close()">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+    </button>
+  </div>
+  @for (a of summary.alertas; track a.proyecto_id) {
+    <button class="event" (click)="showDetail(a.proyecto_id)">
+      <span class="clip"
+        ><strong>{{ a.proyecto }}</strong
+        ><small>{{ a.mensaje }} · {{ a.cliente }}</small></span
+      ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12H19M13 6L19 12L13 18" /></svg>
+    </button>
+  } @empty {
+    <p>Estás al día con tus entregas.</p>
+  }
+</dialog>
+<dialog #details class="drawer" aria-label="Detalle del proyecto" (close)="closeDetail()">
+  <div class="modal-heading">
+    <h2>Detalle del proyecto</h2>
+    <button aria-label="Cerrar detalle" (click)="details.close()">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+    </button>
+  </div>
+  <app-project-detail
+    *ngIf="selected as s"
+    [project]="s"
+    (statusUpdate)="setStatus($event)"
+    (saveProgress)="saveAdvance($event)"
+    (resetProgress)="resetAdvance()"
+    (toggleDelivery)="toggleDelivery($event)"
+    (newDelivery)="openDelivery()"
+    (newComment)="openComment()"
+    (editProject)="openProject(s)"
+  ></app-project-detail>
+  <button class="btn-text late" (click)="deleteSelected()">Eliminar proyecto</button>
+  <div class="toast" *ngIf="toast" [class.failed]="failed" role="status">
+    {{ toast
+    }}<button aria-label="Cerrar aviso" (click)="toast = ''">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+    </button>
+  </div>
+</dialog>
+<dialog #editor aria-labelledby="form-title" (cancel)="closeModal()">
+  <div class="modal-heading">
+    <h2 id="form-title">
+      {{
+        modalType === 'project'
+          ? editing
+            ? 'Editar proyecto'
+            : 'Nuevo proyecto'
+          : modalType === 'delivery'
+            ? 'Nuevo entregable'
+            : 'Comentario del cliente'
+      }}
+    </h2>
+    <button aria-label="Cerrar formulario" (click)="closeModal()">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+    </button>
+  </div>
+  <app-project-form
+    *ngIf="modalType === 'project'"
+    [clients]="clients"
+    [editing]="editing"
+    (save)="saveProject($event)"
+    (cancel)="closeModal()"
+  ></app-project-form>
+  <app-delivery-form
+    *ngIf="modalType === 'delivery' && selected"
+    [projectId]="selected.id"
+    (save)="saveDelivery($event)"
+    (cancel)="closeModal()"
+  ></app-delivery-form>
+  <app-comment-form
+    *ngIf="modalType === 'comment' && selected"
+    [projectId]="selected.id"
+    [autor]="selected.nombre_cliente"
+    (save)="saveComment($event)"
+    (cancel)="closeModal()"
+  ></app-comment-form>
+  <div class="toast" *ngIf="toast" [class.failed]="failed" role="status">
+    {{ toast
+    }}<button aria-label="Cerrar aviso" (click)="toast = ''">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+    </button>
+  </div>
+</dialog>
+@if (!details.open && !editor.open) {
+  <div class="toast" *ngIf="toast" [class.failed]="failed" role="status">
+    {{ toast
+    }}<button aria-label="Cerrar aviso" (click)="toast = ''">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+    </button>
+  </div>
+}
