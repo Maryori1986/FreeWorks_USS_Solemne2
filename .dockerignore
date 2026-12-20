@@ -1,0 +1,8 @@
+**/node_modules
+**/.venv
+**/__pycache__
+**/.angular
+**/dist
+**/*.sqlite3
+.git
+.env

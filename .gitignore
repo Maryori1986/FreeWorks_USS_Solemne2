@@ -1,0 +1,25 @@
+# Python / Django
+__pycache__/
+*.py[cod]
+*.sqlite3
+*.log
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+backend/staticfiles/
+backend/media/
+# Angular / Node
+node_modules/
+dist/
+.angular/
+coverage/
+*.tsbuildinfo
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+# Local evidence
+*.db
