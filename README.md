@@ -112,8 +112,5 @@ git log --oneline --all --graph --decorate
 git branch -a
 git status
 ```
-
-Para entregar, crear un repositorio GitHub vacío llamado `FreeWorks_USS_Solemne2`, añadir `origin` y publicar `main` y las ramas `feature/*` (ver **GUIA_PUBLICACION_GITHUB.md**). La entrega oficial es **solo el enlace al repositorio**. Los commits son una base de desarrollo creada para este MVP; revisar, probar y continuar con contribuciones propias antes de la entrega.
-
 ---
 *Proyecto académico FreeWorks — versión de demostración. No utilizar datos reales de clientes.*
