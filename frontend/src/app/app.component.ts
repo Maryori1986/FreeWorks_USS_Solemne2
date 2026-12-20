@@ -9,7 +9,7 @@ export class AppComponent implements OnInit {
   clients:Cliente[]=[];
   summary:Resumen={total:0,pendientes:0,en_progreso:0,finalizados:0,atrasados:0,avance_promedio:0,alertas:[]};
   selectedId:number|null=null;
-  filterClient=''; filterStatus=''; filterPriority=''; filterDate=''; search='';
+  filterClient=''; filterStatus=''; filterPriority=''; filterDate=''; search=''; onlyAlerts=false;
   loading=true; saving=false; error=''; toast='';
   modalType:''|'project'|'delivery'|'comment'=''; editing:Proyecto|null=null;
   showNotifications=false; mobileMenu=false;
@@ -22,10 +22,10 @@ export class AppComponent implements OnInit {
     return this.projects.filter(p=>(!this.filterClient||p.cliente===Number(this.filterClient)) &&
       (!this.filterStatus||p.estado_visual===this.filterStatus) &&
       (!this.filterPriority||p.prioridad===this.filterPriority) &&
-      (!this.filterDate||p.fecha_limite<=this.filterDate) &&
+      (!this.filterDate||p.fecha_limite<=this.filterDate) && (!this.onlyAlerts||p.tiene_alerta) &&
       (!q || [p.titulo,p.descripcion,p.nombre_cliente,...p.entregables.flatMap(d=>[d.titulo,d.descripcion,d.archivo_simulado])].some(v=>v.toLocaleLowerCase('es').includes(q))));
   }
-  get filtersActive():boolean {return !!(this.filterClient||this.filterStatus||this.filterPriority||this.filterDate||this.search);}
+  get filtersActive():boolean {return !!(this.filterClient||this.filterStatus||this.filterPriority||this.filterDate||this.search||this.onlyAlerts);}
   get pctInProgress():number {return this.summary.total?Math.round(100*this.summary.en_progreso/this.summary.total):0;}
   get pctFinished():number {return this.summary.total?Math.round(100*this.summary.finalizados/this.summary.total):0;}
   get pctPending():number {return this.summary.total?Math.round(100*this.summary.pendientes/this.summary.total):0;}
@@ -41,9 +41,9 @@ export class AppComponent implements OnInit {
     });
   }
   showToast(message:string):void {this.toast=message;setTimeout(()=>{if(this.toast===message)this.toast='';},4400);}
-  resetFilters():void {this.search='';this.filterClient='';this.filterStatus='';this.filterPriority='';this.filterDate='';}
+  resetFilters():void {this.search='';this.filterClient='';this.filterStatus='';this.filterPriority='';this.filterDate='';this.onlyAlerts=false;}
   showAll():void {this.resetFilters();this.showNotifications=false;this.mobileMenu=false;}
-  showDelayed():void {this.resetFilters();this.filterStatus='ATRASADO';this.mobileMenu=false;}
+  showDelayed():void {this.resetFilters();this.onlyAlerts=true;this.mobileMenu=false;}
   openProject(project:Proyecto|null=null):void {this.editing=project;this.modalType='project';}
   openDelivery():void {if(this.selected)this.modalType='delivery';}
   openComment():void {if(this.selected)this.modalType='comment';}

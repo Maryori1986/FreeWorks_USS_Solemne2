@@ -52,6 +52,8 @@ class ProyectoSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError({"fecha_limite": "Debe ser igual o posterior a la fecha de inicio."})
         estado = attrs.get("estado", getattr(self.instance, "estado", Proyecto.Estado.PENDIENTE))
         avance = attrs.get("avance_manual", getattr(self.instance, "avance_manual", None))
+        if avance is not None and not (0 <= avance <= 100):
+            raise serializers.ValidationError({"avance_manual": "El avance debe estar entre 0 y 100%."})
         if estado == Proyecto.Estado.FINALIZADO and avance is not None and avance < 100:
             raise serializers.ValidationError({"avance_manual": "Para finalizar, indica 100% o deja el avance en automático."})
         if len(attrs.get("titulo", getattr(self.instance, "titulo", "")).strip()) < 3:
