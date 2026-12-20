@@ -43,3 +43,12 @@ class ProyectoTests(TestCase):
         Comentario.objects.create(proyecto=self.proyecto, autor="Cliente", texto="Corrección solicitada")
         respuesta = self.api.get(f"/api/proyectos/{self.proyecto.pk}/")
         self.assertEqual(len(respuesta.json()["comentarios"]),1)
+
+    def test_rechaza_avance_fuera_de_rango(self):
+        response = self.api.patch(f"/api/proyectos/{self.proyecto.pk}/avance/", {"avance_manual": 101}, format="json")
+        self.assertEqual(response.status_code, 400)
+
+    def test_alerta_por_entregable_vencido(self):
+        Entregable.objects.create(proyecto=self.proyecto, titulo="Revisión pendiente", descripcion="Entrega retrasada",
+                                  fecha_entrega=timezone.localdate() - timedelta(days=2), entregado=False)
+        self.assertTrue(self.proyecto.tiene_alerta)

@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { catchError, Observable, throwError } from 'rxjs';
 import { Cliente, Comentario, ComentarioPayload, Entregable, EntregablePayload, Proyecto, ProyectoPayload, Resumen } from '../models';
 
