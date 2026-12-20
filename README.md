@@ -8,17 +8,23 @@ MVP web para freelancers: permite gestionar clientes, proyectos, entregables y c
 
 ## Ejecución rápida con Docker (recomendada)
 
-Requisitos: Docker Desktop abierto y Docker Compose.
+Si la aplicación ya está en ejecución, abre **[FreeWorks · Panel de proyectos](http://127.0.0.1:8081/)**. El enlace funciona en el equipo donde se ejecuta Docker.
+
+Para iniciar o actualizar el panel, abre Docker Desktop y ejecuta estos comandos en PowerShell desde la carpeta que contiene `docker-compose.yml`.
 
 ```powershell
-docker compose up --build
+$env:FREEWORKS_PORT = "8081"
+docker compose -p freeworks_verificacion up -d --build --wait
 ```
 
-Abrir **http://localhost:8080**. Angular se sirve mediante Nginx en el puerto 8080. Todas las solicitudes `/api/` llegan a Django a través del proxy Nginx interno. Django migra SQLite y genera datos de demostración la primera vez, si la base está vacía. Las tablas quedan persistentes en el volumen `freeworks_data`.
+Cuando termine el comando, abre **[http://127.0.0.1:8081](http://127.0.0.1:8081/)**. En «Panel general» encontrarás el avance promedio, el gráfico de estados y las próximas entregas.
+
+Nginx sirve Angular y dirige las solicitudes `/api/` a Django. Conserva el nombre de proyecto `freeworks_verificacion` para reutilizar el volumen de datos de esta instalación. En un equipo nuevo, Django prepara SQLite y carga datos de demostración.
+
+Para detener la aplicación y conservar los datos, ejecuta lo siguiente.
 
 ```powershell
-docker compose down                # detener (sin borrar datos)
-docker compose down --volumes      # ADVERTENCIA: elimina la base de datos del MVP
+docker compose -p freeworks_verificacion down
 ```
 
 ## Ejecución local sin Docker (Windows, VS Code)
@@ -45,8 +51,6 @@ npm.cmd start
 ```
 
 Abrir **http://127.0.0.1:4200**. El proxy de Angular redirige `/api` al backend Django en el puerto 8000. En Windows también puedes utilizar `INICIAR_BACKEND.bat` y `INICIAR_FRONTEND.bat` desde la raíz (cada uno en su propia ventana).
-
-Si el puerto 8080 está ocupado, define `$env:FREEWORKS_PORT="8081"` en PowerShell antes de ejecutar Docker Compose y abre http://127.0.0.1:8081.
 
 ## Recorrido del panel
 
