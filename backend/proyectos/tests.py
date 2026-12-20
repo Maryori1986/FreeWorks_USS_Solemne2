@@ -1,0 +1,45 @@
+"""Pruebas para negocio, integridad, permisos de datos y API."""
+from datetime import timedelta
+from django.test import TestCase
+from django.urls import reverse
+from django.utils import timezone
+from rest_framework.test import APIClient
+from .models import Cliente, Comentario, Entregable, Proyecto
+
+class ProyectoTests(TestCase):
+    def setUp(self):
+        self.cliente = Cliente.objects.create(nombre="Cliente de prueba")
+        hoy = timezone.localdate()
+        self.proyecto = Proyecto.objects.create(cliente=self.cliente, titulo="Sitio corporativo", descripcion="Desarrollo de sitio corporativo y contenidos.",
+            estado="EN_PROGRESO", prioridad="ALTA", fecha_inicio=hoy-timedelta(days=10), fecha_limite=hoy+timedelta(days=10))
+        self.api = APIClient()
+
+    def test_porcentaje_se_calcula_desde_entregables(self):
+        hoy = timezone.localdate()
+        Entregable.objects.create(proyecto=self.proyecto,titulo="Diseño",descripcion="Diseño de la vista",fecha_entrega=hoy,entregado=True)
+        Entregable.objects.create(proyecto=self.proyecto,titulo="Código",descripcion="Compilación",fecha_entrega=hoy,entregado=False)
+        self.assertEqual(self.proyecto.porcentaje_avance,50)
+
+    def test_avance_manual_reemplaza_calculo(self):
+        self.proyecto.avance_manual = 75
+        self.assertEqual(self.proyecto.porcentaje_avance,75)
+
+    def test_atraso_auto_según_fecha(self):
+        self.proyecto.fecha_limite = timezone.localdate()-timedelta(days=1)
+        self.assertEqual(self.proyecto.estado_visual,"ATRASADO")
+        self.assertTrue(self.proyecto.tiene_alerta)
+
+    def test_api_listado_y_filtro(self):
+        response = self.api.get("/api/proyectos/", {"buscar":"corporativo", "prioridad":"ALTA"})
+        self.assertEqual(response.status_code,200)
+        self.assertEqual(len(response.json()),1)
+
+    def test_valida_fechas_incorrectas(self):
+        hoy = timezone.localdate()
+        response = self.api.patch(f"/api/proyectos/{self.proyecto.pk}/",{"fecha_inicio":str(hoy),"fecha_limite":str(hoy-timedelta(days=1))},format="json")
+        self.assertEqual(response.status_code,400)
+
+    def test_relacion_comentarios_y_entregables(self):
+        Comentario.objects.create(proyecto=self.proyecto, autor="Cliente", texto="Corrección solicitada")
+        respuesta = self.api.get(f"/api/proyectos/{self.proyecto.pk}/")
+        self.assertEqual(len(respuesta.json()["comentarios"]),1)
