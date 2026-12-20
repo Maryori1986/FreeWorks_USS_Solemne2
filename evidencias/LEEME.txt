@@ -1,0 +1,5 @@
+Las capturas reales se toman al ejecutar FreeWorks en tu propio computador.
+Sugerencia 1: dashboard con indicadores y proyectos.
+Sugerencia 2: proyecto seleccionado y entregable marcado.
+Sugerencia 3: formularios, filtros y notificaciones.
+La actividad solicita entregar solo el enlace al repositorio GitHub.
