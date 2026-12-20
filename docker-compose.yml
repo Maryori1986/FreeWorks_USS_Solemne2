@@ -11,16 +11,16 @@ services:
     expose:
       - "8000"
     healthcheck:
-      test: ["CMD", "python", "manage.py", "check"]
-      interval: 30s
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/resumen/', timeout=4)"]
+      interval: 5s
       timeout: 10s
-      retries: 3
+      retries: 10
   frontend:
     build: ./frontend
     depends_on:
       backend:
         condition: service_healthy
     ports:
-      - "8080:80"
+      - "127.0.0.1:${FREEWORKS_PORT:-8080}:80"
 volumes:
   freeworks_data:

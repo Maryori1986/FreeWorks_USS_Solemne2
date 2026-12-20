@@ -40,11 +40,20 @@ py -m venv .venv
 
 ```powershell
 cd frontend
-npm.cmd install
+npm.cmd ci
 npm.cmd start
 ```
 
 Abrir **http://127.0.0.1:4200**. El proxy de Angular redirige `/api` al backend Django en el puerto 8000. En Windows también puedes utilizar `INICIAR_BACKEND.bat` y `INICIAR_FRONTEND.bat` desde la raíz (cada uno en su propia ventana).
+
+Si el puerto 8080 está ocupado, define `$env:FREEWORKS_PORT="8081"` en PowerShell antes de ejecutar Docker Compose y abre http://127.0.0.1:8081.
+
+## Recorrido del panel
+
+1. En **Resumen**, selecciona un estado en la leyenda del gráfico para ver los proyectos correspondientes. El porcentaje principal es el promedio de avances de los proyectos. El contador de entregables suma las entregas individuales.
+2. En **Proyectos**, combina la búsqueda con filtros por cliente, prioridad, estado, alertas y fecha límite. La lista se puede ordenar por nombre, fecha o avance.
+3. Abre un proyecto para registrar entregas y comentarios. Al finalizarlo, su avance visible pasa al 100 %. Al reabrirlo se restablece el cálculo automático. Un plazo vencido prevalece sobre el estado manual mientras el proyecto siga abierto.
+4. En **Entregables**, activa **Solo vencidos** para revisar las entregas que siguen pendientes. La campana agrupa las alertas por proyecto.
 
 ## Funcionalidades del MVP
 
