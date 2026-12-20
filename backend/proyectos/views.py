@@ -20,8 +20,13 @@ class ProyectoViewSet(viewsets.ModelViewSet):
         params = self.request.query_params
         if params.get("cliente"):
             qs = qs.filter(cliente_id=params["cliente"])
-        if params.get("estado"):
-            qs = qs.filter(estado=params["estado"])
+        estado = params.get("estado")
+        if estado:
+            vencido = Q(fecha_limite__lt=timezone.localdate()) & ~Q(estado=Proyecto.Estado.FINALIZADO)
+            if estado == Proyecto.Estado.ATRASADO:
+                qs = qs.filter(vencido | Q(estado=estado))
+            else:
+                qs = qs.filter(estado=estado).exclude(vencido)
         if params.get("prioridad"):
             qs = qs.filter(prioridad=params["prioridad"])
         if params.get("buscar"):
@@ -63,8 +68,7 @@ class ComentarioViewSet(viewsets.ModelViewSet):
 
 @api_view(["GET"])
 def resumen(request):
-    hoy = timezone.localdate()
-    qs = Proyecto.objects.prefetch_related("entregables")
+    qs = Proyecto.objects.select_related("cliente").prefetch_related("entregables")
     proyectos = list(qs)
     return Response({
         "total": len(proyectos),

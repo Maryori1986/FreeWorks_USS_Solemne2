@@ -1,6 +1,5 @@
 """Crea datos ilustrativos idempotentes para el MVP y la demostración USS."""
 from datetime import timedelta
-from decimal import Decimal
 from django.core.management.base import BaseCommand
 from django.utils import timezone
 from proyectos.models import Cliente, Comentario, Entregable, Proyecto
@@ -38,8 +37,10 @@ class Command(BaseCommand):
                 cliente=clientes[cliente],estado=estado,prioridad=prioridad,
                 fecha_inicio=hoy-timedelta(days=inicio),fecha_limite=hoy+timedelta(days=fin))
             for n in range(1,total+1):
-                fecha=hoy+timedelta(days=(fin-8 if n==total else (n*6-11)))
-                Entregable.objects.create(proyecto=proyecto,titulo=f"{['Brief y alcance','Primer avance','Revisión con cliente','Entrega final','Ajustes finales'][min(n-1,4)]}",
+                # El último hito coincide con el plazo y los anteriores siguen el orden del proyecto.
+                dia = round(-inicio + (inicio + fin) * (n - 1) / (total - 1))
+                fecha = hoy + timedelta(days=dia)
+                Entregable.objects.create(proyecto=proyecto,titulo=f"{['Brief y alcance','Primer avance','Revisión con cliente','Ajustes finales'][n-1] if n < total else 'Entrega final'}",
                     descripcion=f"Etapa {n} de {total}: resultados y documentación del proyecto {titulo.lower()}.",
                     fecha_entrega=fecha,archivo_simulado=f"entregable-{i:02d}-{n:02d}.pdf",entregado=n<=hechos)
             Comentario.objects.create(proyecto=proyecto,autor=clientes[cliente].nombre,

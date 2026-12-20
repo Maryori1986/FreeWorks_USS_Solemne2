@@ -29,6 +29,34 @@ class ProyectoTests(TestCase):
         self.assertEqual(self.proyecto.estado_visual,"ATRASADO")
         self.assertTrue(self.proyecto.tiene_alerta)
 
+    def test_filtro_usa_estado_visible_y_respeta_cierres(self):
+        self.proyecto.fecha_limite = timezone.localdate() - timedelta(days=1)
+        self.proyecto.save()
+        def ids(estado):
+            return [p["id"] for p in self.api.get("/api/proyectos/", {"estado": estado}).json()]
+        self.assertEqual(ids("ATRASADO"), [self.proyecto.pk])
+        self.assertEqual(ids("EN_PROGRESO"), [])
+        self.proyecto.estado = "FINALIZADO"
+        self.proyecto.save()
+        self.assertEqual(ids("ATRASADO"), [])
+        self.assertEqual(ids("FINALIZADO"), [self.proyecto.pk])
+
+    def test_reapertura_restaura_avance_real(self):
+        url = f"/api/proyectos/{self.proyecto.pk}/avance/"
+        for hecho in [True, False]:
+            Entregable.objects.create(proyecto=self.proyecto, titulo="Hito", descripcion="Diseño",
+                                      fecha_entrega=timezone.localdate(), entregado=hecho)
+        cierre = self.api.patch(url, {"estado": "FINALIZADO", "avance_manual": 100}, format="json")
+        self.assertEqual(cierre.json()["porcentaje_avance"], 100)
+        abierto = self.api.patch(url, {"estado": "EN_PROGRESO"}, format="json").json()
+        self.assertIsNone(abierto["avance_manual"])
+        self.assertEqual(abierto["porcentaje_avance"], 50)
+
+    def test_descripcion_minima_entregable(self):
+        datos = {"proyecto": self.proyecto.pk, "titulo": "Brief", "descripcion": " x ",
+                 "fecha_entrega": str(timezone.localdate())}
+        self.assertEqual(self.api.post("/api/entregables/", datos, format="json").status_code, 400)
+
     def test_api_listado_y_filtro(self):
         response = self.api.get("/api/proyectos/", {"buscar":"corporativo", "prioridad":"ALTA"})
         self.assertEqual(response.status_code,200)

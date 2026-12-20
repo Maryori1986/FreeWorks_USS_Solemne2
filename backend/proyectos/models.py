@@ -1,5 +1,4 @@
 """Entidades y reglas de negocio del panel FreeWorks."""
-from datetime import timedelta
 from django.core.exceptions import ValidationError
 from django.db import models
 from django.utils import timezone
@@ -51,10 +50,10 @@ class Proyecto(models.Model):
 
     @property
     def porcentaje_calculado(self):
-        total = self.entregables.count()
-        if not total:
+        entregables = list(self.entregables.all())
+        if not entregables:
             return 0
-        return round(100 * self.entregables.filter(entregado=True).count() / total)
+        return round(100 * sum(e.entregado for e in entregables) / len(entregables))
 
     @property
     def porcentaje_avance(self):
@@ -72,9 +71,9 @@ class Proyecto(models.Model):
 
     @property
     def tiene_alerta(self):
-        return self.estado_visual == self.Estado.ATRASADO or self.entregables.filter(
-            entregado=False, fecha_entrega__lt=timezone.localdate()
-        ).exists()
+        return self.estado_visual == self.Estado.ATRASADO or any(
+            e.atrasado for e in self.entregables.all()
+        )
 
     def __str__(self):
         return self.titulo
